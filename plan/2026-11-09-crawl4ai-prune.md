@@ -1,9 +1,9 @@
 ---
 title: Crawl4ai prune
-status: completed
+status: done
 tags: [crawl4ai, dependencies]
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-02
 last_pr: 113
 ---
 # Implementation Plan: Prune crawl4ai fork to gazebo's usage

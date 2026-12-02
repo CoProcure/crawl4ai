@@ -1,0 +1,26 @@
+{
+  "types": {
+    "plan": {
+      "description": "Implementation plans",
+      "statuses": [
+        "active",
+        "done",
+        "abandoned"
+      ]
+    },
+    "research": {
+      "description": "Investigation notes and findings",
+      "statuses": [
+        "active",
+        "final"
+      ]
+    },
+    "handoff": {
+      "description": "Context for the next person or session picking up the work",
+      "statuses": [
+        "open",
+        "closed"
+      ]
+    }
+  }
+}
