@@ -25,6 +25,8 @@ class LocalSiteHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/robots.txt":
             body, content_type = ROBOTS_TXT, "text/plain"
+        elif self.path == "/user-agent":
+            body, content_type = self.headers.get("User-Agent", ""), "text/plain"
         elif self.path == "/":
             body, content_type = HOME_HTML, "text/html; charset=utf-8"
         else:
