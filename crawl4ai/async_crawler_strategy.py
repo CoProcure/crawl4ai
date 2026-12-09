@@ -141,9 +141,6 @@ class AsyncPlaywrightCrawlerStrategy(AsyncCrawlerStrategy):
         config.url = url
         redirected_url = url
 
-        if config.user_agent:
-            self.browser_config.user_agent = config.user_agent
-
         page, context = await self.browser_manager.get_page(crawlerRunConfig=config)
 
         await self.execute_hook("on_page_context_created", page, context=context, config=config)

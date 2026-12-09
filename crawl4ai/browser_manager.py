@@ -94,9 +94,10 @@ class BrowserManager:
         if self.config.cookies:
             await context.add_cookies(self.config.cookies)
 
-        if self.config.user_agent:
+        user_agent = self._user_agent_for(crawlerRunConfig)
+        if user_agent:
             combined_headers = {
-                "User-Agent": self.config.user_agent,
+                "User-Agent": user_agent,
                 "sec-ch-ua": self.config.browser_hint,
             }
             combined_headers.update(self.config.headers)
@@ -114,8 +115,15 @@ class BrowserManager:
             ]
         )
 
+    def _user_agent_for(self, crawlerRunConfig: CrawlerRunConfig = None) -> str | None:
+        if crawlerRunConfig and crawlerRunConfig.user_agent:
+            return crawlerRunConfig.user_agent
+        return self.config.user_agent
+
     async def create_browser_context(self, crawlerRunConfig: CrawlerRunConfig = None):
-        user_agent = self.config.headers.get("User-Agent", self.config.user_agent)
+        user_agent = self.config.headers.get(
+            "User-Agent", self._user_agent_for(crawlerRunConfig)
+        )
         viewport_settings = {
             "width": self.config.viewport_width,
             "height": self.config.viewport_height,
@@ -177,21 +185,22 @@ class BrowserManager:
         if self.config.sleep_on_close:
             await asyncio.sleep(0.5)
 
-        for ctx in self.contexts_by_config.values():
-            try:
-                await ctx.close()
-            except Exception as e:
-                self.logger.error(
-                    message="Error closing context: {error}",
-                    tag="ERROR",
-                    params={"error": str(e)}
-                )
-        self.contexts_by_config.clear()
+        try:
+            for ctx in self.contexts_by_config.values():
+                try:
+                    await ctx.close()
+                except Exception as e:
+                    self.logger.error(
+                        message="Error closing context: {error}",
+                        tag="ERROR",
+                        params={"error": str(e)}
+                    )
+            self.contexts_by_config.clear()
 
-        if self.browser:
-            await self.browser.close()
-            self.browser = None
-
-        if self.playwright:
-            await self.playwright.stop()
-            self.playwright = None
+            if self.browser:
+                await self.browser.close()
+                self.browser = None
+        finally:
+            if self.playwright:
+                await self.playwright.stop()
+                self.playwright = None
